@@ -37,7 +37,7 @@
 - The app was tested in browser windows with the size of phones and tablets, not on real devices.
 - No password reset by email (needs a mail provider).
 - The map background comes from openstreetmap.org. Without internet access only the borough borders are shown.
-- The GitHub Actions workflow had not run on GitHub yet when this was written. The linter, the tests and the Docker build were run by hand.
+- The GitHub Actions workflow runs the linter, the tests and the Docker build on every push.
 
 ## Next step
 
