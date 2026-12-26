@@ -1,0 +1,104 @@
+# The same image and settings for the three Python services
+x-app: &app
+  build: .
+  image: civictrack-app
+  environment:
+    # "development" lets the login cookie work on http://localhost. Use production with HTTPS.
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DATABASE_URL: postgresql://civictrack:${POSTGRES_PASSWORD}@db:5432/civictrack
+    REDIS_URL: redis://redis:6379/0
+    JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env first}
+    DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    MQTT_HOST: mqtt
+    MQTT_PASSWORD: ${MQTT_PASSWORD}
+    MQTT_DEVICE_PASSWORD: ${MQTT_DEVICE_PASSWORD}
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: civictrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      POSTGRES_DB: civictrack
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civictrack"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # The broker for the city sensors. The passwords come from .env.
+  mqtt:
+    image: eclipse-mosquitto:2
+    environment:
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?copy .env.example to .env first}
+      MQTT_DEVICE_PASSWORD: ${MQTT_DEVICE_PASSWORD:?copy .env.example to .env first}
+    command:
+      - sh
+      - -c
+      - >
+        mosquitto_passwd -c -b /tmp/passwords server "$$MQTT_PASSWORD" &&
+        mosquitto_passwd -b /tmp/passwords device "$$MQTT_DEVICE_PASSWORD" &&
+        chown mosquitto /tmp/passwords && exec mosquitto -c /mosquitto/config/mosquitto.conf
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mqtt:/mosquitto/config:ro
+      - mqtt_data:/mosquitto/data
+
+  app:
+    <<: *app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+
+  # Saves the messages of the sensors and opens complaints
+  sensors:
+    <<: *app
+    command: python -m app.sensor_listener
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+
+  # Sends messages for the demo sensors. Remove it when you have real ones.
+  simulator:
+    <<: *app
+    command: python -m app.sensor_simulator
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+
+  # HTTPS for phones and tablets in the same Wi-Fi: https://<IP address of this computer>:8401
+  https:
+    image: caddy:2-alpine
+    ports:
+      - "${HTTPS_PORT:-8401}:8443"
+    volumes:
+      - ./https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - https_data:/data
+    depends_on:
+      - app
+
+volumes:
+  db_data:
+  https_data:
+  mqtt_data:

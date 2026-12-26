@@ -1,0 +1,66 @@
+{
+  "model": "gradient boosting",
+  "train_rows": 38565,
+  "test_rows": 19219,
+  "test_solved_rate": 0.5962,
+  "validation": {
+    "logistic regression": {
+      "roc_auc": 0.7861,
+      "average_precision": 0.8268,
+      "accuracy": 0.6995,
+      "brier": 0.1903
+    },
+    "gradient boosting": {
+      "roc_auc": 0.8086,
+      "average_precision": 0.8481,
+      "accuracy": 0.7309,
+      "brier": 0.181
+    }
+  },
+  "test": {
+    "roc_auc": 0.7952,
+    "average_precision": 0.8613,
+    "accuracy": 0.7161,
+    "brier": 0.1913
+  },
+  "category_rate_baseline": {
+    "roc_auc": 0.7715,
+    "average_precision": 0.8261,
+    "accuracy": 0.7148,
+    "brier": 0.1988
+  },
+  "calibration": [
+    {
+      "predicted": 0.1099,
+      "actual": 0.2022
+    },
+    {
+      "predicted": 0.197,
+      "actual": 0.3924
+    },
+    {
+      "predicted": 0.271,
+      "actual": 0.4307
+    },
+    {
+      "predicted": 0.4252,
+      "actual": 0.4988
+    },
+    {
+      "predicted": 0.5535,
+      "actual": 0.6411
+    },
+    {
+      "predicted": 0.6779,
+      "actual": 0.7681
+    },
+    {
+      "predicted": 0.8657,
+      "actual": 0.8368
+    },
+    {
+      "predicted": 0.9933,
+      "actual": 0.9996
+    }
+  ]
+}

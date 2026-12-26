@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
+
+# Keys of the real sensors
+iot/esp32/settings.py
+iot/test/umqtt/

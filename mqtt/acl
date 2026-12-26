@@ -1,0 +1,6 @@
+# The server may only read, the sensors may only send
+user server
+topic read civictrack/+/reading
+
+user device
+topic write civictrack/+/reading
